@@ -125,10 +125,14 @@ def unid(**k):   # soma unidades faciais (CC0, Mika Suominen) no molde
                 if p and p[0][0]!='#': d[int(p[0])]+=np.array([float(x) for x in p[1:4]])*w
     return d
 FACE=[unid(eyeBlink=1),unid(mouthSmile=1,cheekSquint=.7,eyeSquint=.35,mouthDimple=.4),unid(jawOpen=1)]
+CURL=.24
+def vestir(c,v): return [(z,cloth(k,v,None,.07+.05*(len(c['su'])-1-z))) for z,k in enumerate(c['su'])],2
+if len(sys.argv)>4 and sys.argv[4].endswith('.py'): exec(open(sys.argv[4]).read())   # outro elenco (soldados do galpão)
 CAT={h['id']:h for h in json.load(open(M.B+'/catalog.json'))['hair']}; META=[]; blob=open(O+'/raw.bin','wb'); used=set()
 for i,c in enumerate(CAST):
-    v=curl(M.morph(c['s'],c['a'],c['r'],c['m'],c['w'],c['h']),.24); parts={'skin':[skin(v,c['su'])],'cloth':[],'hair':[prox('hair_'+c['hr'],v,(0,.25,1,.75),'head' if c['hr'] in('afro01','bob01','bob02','short01','short02','short03','short04') or 'bob' in c['hr'] or 'bun' in c['hr'] else None),prox('eyebrows_eyebrow'+c['eb'],v,(0,0,.5,.25),'head'),prox('eyes_low-poly',v,(.5,0,.5,.25),'head')]}
-    for z,k in enumerate(c['su']): d=cloth(k,v,None,.07+.05*(len(c['su'])-1-z)); d['uv'][:,0]=np.clip(d['uv'][:,0],0,1)*.5+.5*z; parts['cloth'].append(d)
+    v=curl(M.morph(c['s'],c['a'],c['r'],c['m'],c['w'],c['h']),CURL); parts={'skin':[skin(v,c['su'])],'cloth':[],'hair':[prox('hair_'+c['hr'],v,(0,.25,1,.75),'head' if c['hr'] in('afro01','bob01','bob02','short01','short02','short03','short04') or 'bob' in c['hr'] or 'bun' in c['hr'] else None),prox('eyebrows_eyebrow'+c['eb'],v,(0,0,.5,.25),'head'),prox('eyes_low-poly',v,(.5,0,.5,.25),'head')]}
+    RP,NZ=vestir(c,v)
+    for z,d in RP: d['uv'][:,0]=(np.clip(d['uv'][:,0],.002,.998)+z)/NZ; parts['cloth'].append(d)
     bv=v[np.unique(F['body'][...,0])]; hv=parts['hair'][0]['p']; parts['skin'][0]['e']=np.clip(1-cKDTree(hv).query(parts['skin'][0]['p'])[0]/.32,0,1); hd=np.clip(cKDTree(bv).query(hv)[0]/.6,0,1); parts['hair'][0]['e']=hd
     for z in(1,2): parts['hair'][z]['e']=np.zeros(len(parts['hair'][z]['p']))
     ub=np.unique(F['body'][...,0].reshape(-1)); q_=F['body']; f_=np.max([suit(k,V0,ARM,TA) for k in c['su']],0); q_=q_[~(f_[q_[...,0]]>.16).all(1)]; idx=np.unique(q_.reshape(-1,2),axis=0)[:,0]; parts['skin'][0]['m']=np.concatenate([d_[idx] for d_ in FACE],1)

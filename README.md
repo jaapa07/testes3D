@@ -4,7 +4,7 @@ Quatro protótipos 3D realistas que rodam direto no navegador (WebGL2), sem etap
 
 | Pasta | O que é |
 |---|---|
-| [`galpao/`](galpao) | Jogo de tiro em primeira pessoa contra ondas de drones |
+| [`galpao/`](galpao) | Jogo de tiro em primeira pessoa contra ondas de soldados fictícios |
 | [`parque/`](parque) | Passeio por um parque aquático cheio de banhistas |
 | [`praia/`](praia) | Praia no estilo de Santa Catarina, em terceira pessoa |
 | [`canhao/`](canhao) | Surfe em onda gigante e jet ski em mar aberto |
