@@ -27,7 +27,7 @@ No celular: lado esquerdo da tela anda, lado direito olha. "Só assistir" percor
 
 ## Reconstruir os dados
 
-`build/` usa Blender (`pip install bpy`), numpy, scipy, pillow e pyoidn: `park.py` + `join.py` + `props.py` (geometria), `tex.py` (texturas), `bake.py` (luz), `people.py` + `lod.mjs` (gente), `pack.py <trabalho> <web> <céu 4k .exr>` (leva para `web/data`).
+`build/` usa Blender (`pip install bpy`), numpy, scipy, pillow e pyoidn: `park.py` + `join.py` + `props.py` (geometria), `tex.py` (texturas), `bake.py` (luz), `../praia/build/gente.py` + `gente.mjs` + `cor_cabelo.py` (gente, a mesma da praia), `pack.py <trabalho> <web> <céu 4k .exr>` (leva para `web/data`).
 
 ## Origem do material
 

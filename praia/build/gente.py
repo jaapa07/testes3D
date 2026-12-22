@@ -115,21 +115,34 @@ C(s='female',a=.4,r={af:.7,ca:.3},m=.5,w=.62,h=.52,sk='middleage_african_female'
 C(s='male',a=.15,r={ca:.5,asi:.5},m=.6,w=.55,h=.56,sk='young_caucasian_male2',hr='short01',su=['sunga'],eb='002'),
 C(s='female',a=.1,r={ca:1},m=.52,w=.5,h=.6,sk='young_caucasian_female2',hr='rehmanpolanski_hair_bun_brown',su=['camisa','bermuda'],eb='012')]
 ALT=[1.81,1.67,1.86,1.70,1.76,1.63,1.72,1.61,1.71,1.60,1.83,1.69,1.77,1.74]   # estatura em metros
+FU=M.A.replace('mpfb2','faceunits01')+'/targets/faceunits/'
+def unid(**k):   # soma unidades faciais (CC0, Mika Suominen) no molde
+    d=np.zeros_like(V0)
+    for n,w in k.items():
+        for s in(('Left','Right') if os.path.exists(FU+n+'Left.target') else ('',)):
+            for l in open(FU+n+s+'.target'):
+                p=l.split()
+                if p and p[0][0]!='#': d[int(p[0])]+=np.array([float(x) for x in p[1:4]])*w
+    return d
+FACE=[unid(eyeBlink=1),unid(mouthSmile=1,cheekSquint=.7,eyeSquint=.35,mouthDimple=.4),unid(jawOpen=1)]
 CAT={h['id']:h for h in json.load(open(M.B+'/catalog.json'))['hair']}; META=[]; blob=open(O+'/raw.bin','wb'); used=set()
 for i,c in enumerate(CAST):
     v=curl(M.morph(c['s'],c['a'],c['r'],c['m'],c['w'],c['h']),.24); parts={'skin':[skin(v,c['su'])],'cloth':[],'hair':[prox('hair_'+c['hr'],v,(0,.25,1,.75),'head' if c['hr'] in('afro01','bob01','bob02','short01','short02','short03','short04') or 'bob' in c['hr'] or 'bun' in c['hr'] else None),prox('eyebrows_eyebrow'+c['eb'],v,(0,0,.5,.25),'head'),prox('eyes_low-poly',v,(.5,0,.5,.25),'head')]}
     for z,k in enumerate(c['su']): d=cloth(k,v,None,.07+.05*(len(c['su'])-1-z)); d['uv'][:,0]=np.clip(d['uv'][:,0],0,1)*.5+.5*z; parts['cloth'].append(d)
     bv=v[np.unique(F['body'][...,0])]; hv=parts['hair'][0]['p']; parts['skin'][0]['e']=np.clip(1-cKDTree(hv).query(parts['skin'][0]['p'])[0]/.32,0,1); hd=np.clip(cKDTree(bv).query(hv)[0]/.6,0,1); parts['hair'][0]['e']=hd
     for z in(1,2): parts['hair'][z]['e']=np.zeros(len(parts['hair'][z]['p']))
+    ub=np.unique(F['body'][...,0].reshape(-1)); q_=F['body']; f_=np.max([suit(k,V0,ARM,TA) for k in c['su']],0); q_=q_[~(f_[q_[...,0]]>.16).all(1)]; idx=np.unique(q_.reshape(-1,2),axis=0)[:,0]; parts['skin'][0]['m']=np.concatenate([d_[idx] for d_ in FACE],1)
+    for z,(nm,rc,bo) in enumerate((('hair_'+c['hr'],(0,.25,1,.75),None),('eyebrows_eyebrow'+c['eb'],(0,0,.5,.25),'head'),('eyes_low-poly',(.5,0,.5,.25),'head'))): p0=parts['hair'][z]['p']; parts['hair'][z]['m']=np.concatenate([prox(nm,v+d_,rc,bo)['p']-p0 for d_ in FACE],1) if z==1 else np.zeros((len(p0),9))
+    for d in parts['cloth']: d['m']=np.zeros((len(d['p']),9))
     yy=v[np.unique(F['body'][...,0])][:,1]; foot=yy.min(); S=ALT[i]/(yy.max()-foot); g={}
     for n,L in parts.items():
         o=0; T=[]; 
         for d in L: T.append(d['t']+o); o+=len(d['p'])
         P=np.concatenate([d['p'] for d in L]); P=(P-[0,foot,0])*S; w=np.concatenate([d['w'] for d in L]); ix=np.argsort(-w,1)[:,:4]; wv=np.take_along_axis(w,ix,1); wv/=wv.sum(1,keepdims=True); T=np.concatenate(T); N=np.concatenate([d['n'] for d in L]); U=np.concatenate([d['uv'] for d in L])
         at=blob.tell(); 
-        for a,t in((P,'f4'),(N,'f4'),(U,'f4'),(wv,'f4'),(ix,'u4'),(T,'u4'),(np.concatenate([d['e'] for d in L]),'f4')): blob.write(np.ascontiguousarray(a,t).tobytes())
+        for a,t in((P,'f4'),(N,'f4'),(U,'f4'),(wv,'f4'),(ix,'u4'),(T,'u4'),(np.concatenate([d['e'] for d in L]),'f4'),(np.concatenate([d['m'] for d in L])*S,'f4')): blob.write(np.ascontiguousarray(a,t).tobytes())
         g[n]=dict(o=at,v=len(P),t=len(T))
-    J={b:((joint(v,b)-[0,foot,0])*S).round(4).tolist() for b in KEEP}; J.update({f'end_{s}':((joint(v,'middle_03_'+s,'tail')-[0,foot,0])*S).round(4).tolist() for s in'lr'}); J.update({f'toe_{s}':((joint(v,'ball_'+s)-[0,foot,0])*S).round(4).tolist() for s in'lr'})
+    J={b:((joint(v,b)-[0,foot,0])*S).round(4).tolist() for b in KEEP}; J.update({f'end_{s}':((joint(v,'middle_03_'+s,'tail')-[0,foot,0])*S).round(4).tolist() for s in'lr'}); J.update({f'toe_{s}':((joint(v,'ball_'+s)-[0,foot,0])*S).round(4).tolist() for s in'lr'}); J['olho']=((cube(v,'joint-l-eye')-[0,foot,0])*S).round(4).tolist()
     # atlas de cabelo + sobrancelha + olho
     if c['hr']+c['eb'] not in used:
         used.add(c['hr']+c['eb']); im=Image.new('RGBA',(1024,1360),(60,45,35,0)); b=lambda f,s: Image.open(f'{M.B}/textures/{f}').convert('RGBA').resize(s,Image.LANCZOS)

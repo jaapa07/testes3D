@@ -66,7 +66,7 @@ export class Pipeline {
         vec3 gp=fract(vec3(gl_FragCoord.xyx)*.1031+fract(t*3.17)); gp+=dot(gp,gp.yzx+33.33); float g=fract((gp.x+gp.y)*gp.z)-.5; c+=g*mix(.014,.006,l); gl_FragColor=vec4(c,1.); }`, { tC: null, tB: null, tD: null, tE: null, bl: 1, t: 0, hurt: 0, flash: 0, ads: 0, px: new T.Vector2(), nf: new T.Vector2(), toneMappingExposure: 1 });
     this.fxaa = pass(`varying vec2 vUv; uniform sampler2D tC; uniform vec2 px; float L(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
       void main(){ vec3 m=texture2D(tC,vUv).rgb; float a=L(texture2D(tC,vUv+px*vec2(-1,-1)).rgb),b=L(texture2D(tC,vUv+px*vec2(1,-1)).rgb),c=L(texture2D(tC,vUv+px*vec2(-1,1)).rgb),d=L(texture2D(tC,vUv+px).rgb),e=L(m); float lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));
-        if(hi-lo<max(.05,hi*.14)){ vec3 n=(texture2D(tC,vUv+px*vec2(0,1)).rgb+texture2D(tC,vUv-px*vec2(0,1)).rgb+texture2D(tC,vUv+px*vec2(1,0)).rgb+texture2D(tC,vUv-px*vec2(1,0)).rgb)*.25; gl_FragColor=vec4(m+(m-n)*.42,1.); return; }
+        if(hi-lo<max(.05,hi*.14)){ vec3 n=(texture2D(tC,vUv+px*vec2(0,1)).rgb+texture2D(tC,vUv-px*vec2(0,1)).rgb+texture2D(tC,vUv+px*vec2(1,0)).rgb+texture2D(tC,vUv-px*vec2(1,0)).rgb)*.25; gl_FragColor=vec4(m+(m-n)*.62,1.); return; }
         vec2 D=vec2(-((a+b)-(c+d)),(a+c)-(b+d)); float r=max((a+b+c+d)*.03125,.0078); D=clamp(D/(min(abs(D.x),abs(D.y))+r),-8.,8.)*px;
         vec3 A=.5*(texture2D(tC,vUv+D*(1./3.-.5)).rgb+texture2D(tC,vUv+D*(2./3.-.5)).rgb),B=A*.5+.25*(texture2D(tC,vUv-D*.5).rgb+texture2D(tC,vUv+D*.5).rgb); float l=L(B); gl_FragColor=vec4((l<lo||l>hi)?A:B,1.); }`, { tC: null, px: new T.Vector2() });
     this.setQuality(q);
